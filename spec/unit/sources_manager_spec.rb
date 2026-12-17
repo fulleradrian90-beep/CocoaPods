@@ -190,6 +190,12 @@ module Pod
           @sources_manager.cdn_url?('https://some_host.com/something').should == false
         end
 
+        it 'rejects YAML with arbitrary object types' do
+          WebMock.stub_request(:get, 'https://some_host.com/something/CocoaPods-version.yml').
+            to_return(:status => 200, :body => "--- !ruby/object:Object {}\n")
+          @sources_manager.cdn_url?('https://some_host.com/something').should == false
+        end
+
         it 'handles trailing slash' do
           stub_url_as_cdn('http://some_host.com/something')
           @sources_manager.cdn_url?('http://some_host.com/something').should == true
